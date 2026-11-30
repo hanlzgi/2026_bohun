@@ -18,7 +18,7 @@
 
 /* ===== 0_TITLE ===== */
 .title-bg {
-  background-image: url(../img/0_TITLE/title_bg.png);
+  background-image: url(../img/0_TITLE/title_bg.jpg);
 }
 .btn-touch-start {
   position: absolute;
@@ -36,7 +36,7 @@
 
 /* ===== 5_Bridge②(목표③ 전용) ===== */
 .bridge2-bg {
-  background-image: url(../img/6_EXP3/exp3_bg.png);
+  background-image: url(../img/6_EXP3/exp3_bg.jpg);
 }
 
 /* ===== 자막 바(도입/연결 공통) ===== */

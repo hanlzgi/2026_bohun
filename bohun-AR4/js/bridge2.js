@@ -4,7 +4,7 @@ document.title = "연결② — 한국의 호소";
 
 $(function () {
   const assets = [
-    "img/6_EXP3/exp3_bg.png",
+    "img/6_EXP3/exp3_bg.jpg",
     "img/5_BRIDGE2/bridge2_popup_objective.png",
     "img/common/btn_ok.png",
   ];

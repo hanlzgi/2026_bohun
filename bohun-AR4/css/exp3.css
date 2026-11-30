@@ -7,7 +7,7 @@
    ========================================================================= */
 
 .exp3-bg {
-  background-image: url(../img/6_EXP3/exp3_bg.png);
+  background-image: url(../img/6_EXP3/exp3_bg.jpg);
 }
 
 /* ===== 이위종 특사(연단) — 문장마다 포즈 교체
@@ -32,7 +32,7 @@
   width: 15%;
   height: 20%;
   z-index: 4;
-  background-image: url(../img/6_EXP3/exp3_bg.png);
+  background-image: url(../img/6_EXP3/exp3_bg.jpg);
   background-repeat: no-repeat;
   background-size: 666.67% 500%;
   background-position: 18.82% 66.25%;
@@ -94,7 +94,7 @@
   width: 3.6%;
   height: 12.5%; /* 손잡이 knob 하단까지 완전히 덮도록 */
   z-index: 4;
-  background-image: url(../img/6_EXP3/exp3_bg.png);
+  background-image: url(../img/6_EXP3/exp3_bg.jpg);
   background-repeat: no-repeat;
   background-size: 2777.78% 800%;
   background-position: 88.69% 94.63%;

@@ -269,7 +269,7 @@ $(function () {
 
   /* ------------------------------ 진입 ------------------------------ */
   const assets = [
-    B + "exp3_bg.png",
+    B + "exp3_bg.jpg",
     B + "exp3_progress.png",
     B + "exp3_arrow.png",
     B + "exp3_lever.png",

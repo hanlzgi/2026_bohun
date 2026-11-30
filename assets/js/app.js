@@ -147,20 +147,19 @@
     return hot;
   }
   // ===== 표지 QR 버튼 + 확대 오버레이 =====
-  // 링크·이미지 설정은 content/01_title.js → cover.qr { url, image, caption }
-  // 주의: QR 이미지(PNG)에는 생성 당시 주소가 박혀 있음. url만 바꾸면 화면 링크 글자만 바뀌고 '찍었을 때 열리는 주소'는 그대로.
-  const QR_ICON = '<svg viewBox="0 0 40 40" fill="#fff"><path d="M7 7h11v11H7zM10 10v5h5v-5zM22 7h11v11H22zM25 10v5h5v-5zM7 22h11v11H7zM10 25v5h5v-5z" fill-rule="evenodd"/><rect x="22" y="22" width="4" height="4"/><rect x="29" y="22" width="4" height="4"/><rect x="25.5" y="25.5" width="4" height="4"/><rect x="22" y="29" width="4" height="4"/><rect x="29" y="29" width="4" height="4"/></svg>';
+  // 설정: content/01_title.js → cover.qr { image, caption }
+  // QR이 여는 주소는 PNG 이미지 안에 들어 있음(https://www.bohun.or.kr/upload/bohunedu/digitaltextbook/bohunTour/mpvael5.html) — 주소를 바꾸려면 QR 이미지를 새로 만들어 교체
   let qrOv = null;
   function renderQrBtn(qr) {
     const b = el('button', 'qr-btn'); b.type = 'button'; b.setAttribute('aria-label', 'QR 코드 크게 보기');
-    b.innerHTML = QR_ICON + '<span>QR</span>';
+    const im = el('img', 'qr-btn-img'); im.src = qr.image + V; im.alt = ''; im.draggable = false; b.appendChild(im);
     b.addEventListener('click', e => { e.stopPropagation(); openQr(qr); });
     return b;
   }
   function openQr(qr) {
     if (!qrOv) {
       qrOv = el('div', 'qr-ov'); qrOv.setAttribute('role', 'dialog'); qrOv.setAttribute('aria-modal', 'true'); qrOv.setAttribute('aria-label', 'QR 코드');
-      qrOv.innerHTML = '<div class="qr-card"><button type="button" class="qr-close" aria-label="닫기"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="20"/><line x1="20" y1="6" x2="6" y2="20"/></svg></button><img class="qr-img" alt="교재 바로가기 QR 코드" draggable="false"><div class="qr-cap"></div><a class="qr-url" target="_blank" rel="noopener"></a></div>';
+      qrOv.innerHTML = '<div class="qr-card"><button type="button" class="qr-close" aria-label="닫기"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="20"/><line x1="20" y1="6" x2="6" y2="20"/></svg></button><img class="qr-img" alt="교재 바로가기 QR 코드" draggable="false"><div class="qr-cap"></div></div>';
       qrOv.addEventListener('click', closeQr);
       qrOv.querySelector('.qr-card').addEventListener('click', e => e.stopPropagation());
       qrOv.querySelector('.qr-close').addEventListener('click', closeQr);
@@ -168,7 +167,6 @@
     }
     qrOv.querySelector('.qr-img').src = qr.image + V;
     qrOv.querySelector('.qr-cap').textContent = qr.caption || '';
-    const a = qrOv.querySelector('.qr-url'); a.href = qr.url; a.textContent = qr.url;
     qrOv.classList.add('open');
   }
   function closeQr() { if (qrOv) qrOv.classList.remove('open'); }

@@ -121,7 +121,7 @@ $(function () {
   loadImg("enemy2", E + "exp1_enemy2.png");
 
   const assets = [
-    E + "exp1_bg.png",
+    E + "exp1_bg.jpg",
     E + "exp1_truck.png",
     E + "exp1_enemy1.png",
     E + "exp1_enemy2.png",

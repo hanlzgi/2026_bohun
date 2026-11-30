@@ -193,7 +193,7 @@
     </div>
     <script src="arcamera.js" type="text/javascript"></script>
     <script src="wtracker.js" type="text/javascript"></script>
-    <script src="Build/ar_02.loader.js"></script>
+    <script src="Build/ar_01.loader.js"></script>
     <script>
 		var isPCMode = !isMobileDevice();
         var initialize = async() =>{
@@ -395,9 +395,9 @@
                 }
 
                 window.unityInstancePromise = createUnityInstance(document.querySelector("#unity-canvas"), {
-                        dataUrl: "Build/ar_02.data.unityweb",
-                        frameworkUrl: "Build/ar_02.framework.js.unityweb",
-                        codeUrl: "Build/ar_02.wasm.unityweb",
+                        dataUrl: "Build/ar_01.data.unityweb",
+                        frameworkUrl: "Build/ar_01.framework.js.unityweb",
+                        codeUrl: "Build/ar_01.wasm.unityweb",
                         streamingAssetsUrl: "StreamingAssets",
                         companyName: "DefaultCompany",
                         productName: "webAR_narasarang_AR",
@@ -694,21 +694,19 @@
             document.getElementById("screenshotImg").style.height = 80 / window.innerWidth * window.innerHeight + "vw";
         }
 
-        function safeOpenFullscreen(type) {
-            if (!isMobileDevice()) {
-                return;
-            }
+        async function safeOpenFullscreen(type) {
+            const page = document.documentElement;
+            const requestFullscreen = page.requestFullscreen || page.webkitRequestFullscreen;
+            if (!requestFullscreen) return;
 
             try {
-                const elem = canvas;
-                if (elem.requestFullscreen) {
-                    elem.requestFullscreen().catch(function () {});
-                } else if (elem.webkitRequestFullscreen) {
-                    elem.webkitRequestFullscreen();
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    await requestFullscreen.call(page);
                 }
 
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock(type).catch(function () {});
+                resizeUnityCanvas();
+                if (isMobileDevice() && screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock(type);
                 }
             } catch (err) {
                 console.warn("Fullscreen/orientation not available - ", err);

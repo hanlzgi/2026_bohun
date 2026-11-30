@@ -123,7 +123,7 @@ $(function () {
   loadImg("spotDone", "img/6_EXP3/exp3_spot_done.png");
 
   const assets = [
-    "img/6_EXP3/exp3_bg.png",
+    "img/6_EXP3/exp3_bg.jpg",
     "img/6_EXP3/exp3_jeep.png",
     "img/6_EXP3/exp3_susin.png",
     "img/6_EXP3/exp3_spot.png",

@@ -241,7 +241,7 @@
 
     /* 내레이션(V.O) — bgm/sfx 와 독립된 1채널.
        화면(컷)에 도달하면 자동 재생. 새 내레이션 재생 시 이전 것은 정지.
-       재사용: AR.Sound.playNarration("audio/narrations/intro_1-2.wav") */
+       재사용: AR.Sound.playNarration("audio/narrations/intro_1-2.mp3") */
     let voice = null;
     function playNarration(src, { volume = 1 } = {}) {
       if (!src) return;

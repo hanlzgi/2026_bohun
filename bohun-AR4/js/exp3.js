@@ -5,7 +5,7 @@
    ★핵심 구조(PDF 56p 명시): 유저는 연설에 맞춰 손잡이를 돌린다고 느끼지만,
      실제로는 **손잡이를 돌리는 동안에만 연설 음성이 재생**된다. 멈추면 일시정지.
 
-   - 연설문 4문장 = exp3_message1~4(말풍선) ↔ audio/exp3_message1~4.wav ↔ exp3_wijong1~4(포즈).
+   - 연설문 4문장 = exp3_message1~4(말풍선) ↔ audio/exp3_message1~4.mp3 ↔ exp3_wijong1~4(포즈).
    - 기록 진행률 = (완료 문장 수 + 현재 문장 재생위치) / 4  → 오디오 기준이라 음성과 어긋나지 않음.
    ========================================================================= */
 document.title = "체험③ — 이위종 특사의 연설을 기록하라";
@@ -44,7 +44,7 @@ $(function () {
   // 연설(V.O)은 배경음/효과음 토글과 독립된 별도 채널로 다룬다.
   const voices = [];
   for (let i = 1; i <= CONFIG.sentences; i++) {
-    const a = new Audio(`audio/exp3_message${i}.wav`);
+    const a = new Audio(`audio/exp3_message${i}.mp3`);
     a.preload = "auto";
     voices.push(a);
   }

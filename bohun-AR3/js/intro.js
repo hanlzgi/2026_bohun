@@ -13,7 +13,7 @@ $(function () {
     {
       img: B + "intro_bg1-2.jpg",
       text: "1950년 11월, 국군과 유엔군은 북쪽으로 진격하였고,\n그중 미 제1해병사단은 함경남도 장진호 일대로 나아가고 있었다.",
-      vo: "intro_1-2.wav",
+      vo: "intro_1-2.mp3",
       next: true,
     },
     // 2-1 산맥 능선 터치
@@ -22,7 +22,7 @@ $(function () {
     {
       img: B + "intro_bg2-2.jpg",
       text: "그러던 11월 27일 밤. 영하 30도의 깊은 산속에 갑자기 기괴한 나팔과 꽹과리 소리가 울려 퍼졌다.",
-      vo: "intro_2-2.wav",
+      vo: "intro_2-2.mp3",
       next: true,
     },
     // 3-1 조명총(조명탄) 터치
@@ -31,7 +31,7 @@ $(function () {
     {
       img: B + "intro_bg3-2.jpg",
       text: "12만 명에 달하는 중국군이 몰려와 3만 명의 연합군을 추위와 공포 속에 몰아넣었다.",
-      vo: "intro_3-2.wav",
+      vo: "intro_3-2.mp3",
       next: true,
     },
     // 4-1 막사 안 꺼진 조명 터치
@@ -40,13 +40,13 @@ $(function () {
     {
       img: B + "intro_bg4-2.jpg",
       text: "미 제1해병사단장 올리버 스미스 장군은 고심 끝에 결단을 내렸다.",
-      vo: "intro_4-2.wav",
+      vo: "intro_4-2.mp3",
       next: true,
     },
     // 4-3 자막(타이포) → 목표①
     {
       img: B + "intro_bg4-3.jpg",
-      vo: "intro_4-3.wav",
+      vo: "intro_4-3.mp3",
       next: true,
     },
   ];

@@ -12,7 +12,7 @@ $(function () {
     {
       img: B + "bridge1_bg1-2.jpg",
       text: "“훈련 장비를 보관 중인 창고에 누군가 침입했다. 즉시 대장님께 보고 해야 한다!”",
-      vo: "bridge1_1-2.wav",
+      vo: "bridge1_1-2.mp3",
       next: true,
     },
     // 2-1 이범석 터치
@@ -21,7 +21,7 @@ $(function () {
     {
       img: B + "bridge1_bg2-2.jpg",
       text: "“작전 계획이 노출됐을 수 있으니, 즉시 총사령부에 알려라!”",
-      vo: "bridge1_2-2.wav",
+      vo: "bridge1_2-2.mp3",
       next: true,
     },
   ];

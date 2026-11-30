@@ -12,7 +12,7 @@ $(function () {
     {
       img: B + "bridge2_bg1-2.jpg",
       text: "“현시간부터 각 지대는 즉시 보안 태세에 돌입하라”는 총사령부의 명령이 떨어졌다.",
-      vo: "bridge2_1-2.wav",
+      vo: "bridge2_1-2.mp3",
       next: true,
     },
     // 2-1 짚차 터치
@@ -21,7 +21,7 @@ $(function () {
     {
       img: B + "bridge2_bg2-2.jpg",
       text: "총사령부에서 작전명령서를 받아, 각 지대에 직접 전달해야 한다!",
-      vo: "bridge2_2-2.wav",
+      vo: "bridge2_2-2.mp3",
       next: true,
     },
   ];

@@ -694,21 +694,19 @@
             document.getElementById("screenshotImg").style.height = 80 / window.innerWidth * window.innerHeight + "vw";
         }
 
-        function safeOpenFullscreen(type) {
-            if (!isMobileDevice()) {
-                return;
-            }
+        async function safeOpenFullscreen(type) {
+            const page = document.documentElement;
+            const requestFullscreen = page.requestFullscreen || page.webkitRequestFullscreen;
+            if (!requestFullscreen) return;
 
             try {
-                const elem = canvas;
-                if (elem.requestFullscreen) {
-                    elem.requestFullscreen().catch(function () {});
-                } else if (elem.webkitRequestFullscreen) {
-                    elem.webkitRequestFullscreen();
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    await requestFullscreen.call(page);
                 }
 
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock(type).catch(function () {});
+                resizeUnityCanvas();
+                if (isMobileDevice() && screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock(type);
                 }
             } catch (err) {
                 console.warn("Fullscreen/orientation not available - ", err);

@@ -127,7 +127,7 @@ $(function () {
   $("#btnHome").on("click", () => AR.go("index.html"));
 
   AR.preload([
-    "img/5_End/end_bg.png",
+    "img/5_End/end_bg.jpg",
     "img/5_End/end_image.png",
     "img/5_End/end_text_box.png",
     "img/5_End/end_scrap.png",

@@ -6,7 +6,7 @@ window.AR_MANIFEST = {
     {
       "page": "index.html",
       "images": [
-        "img/0_Title/title_bg.png",
+        "img/0_Title/title_bg.jpg",
         "img/0_Title/touch_btn.png"
       ]
     },
@@ -16,15 +16,15 @@ window.AR_MANIFEST = {
         "img/1_Intro/btn_ok.png",
         "img/1_Intro/icon_touch.png",
         "img/1_Intro/icon_touch_effect.png",
-        "img/1_Intro/intro_bg1-1.png",
-        "img/1_Intro/intro_bg1-2.png",
-        "img/1_Intro/intro_bg2-1.png",
-        "img/1_Intro/intro_bg2-2.png",
-        "img/1_Intro/intro_bg3-1.png",
-        "img/1_Intro/intro_bg3-2.png",
-        "img/1_Intro/intro_bg4-1.png",
-        "img/1_Intro/intro_bg4-2.png",
-        "img/1_Intro/intro_bg5.png",
+        "img/1_Intro/intro_bg1-1.jpg",
+        "img/1_Intro/intro_bg1-2.jpg",
+        "img/1_Intro/intro_bg2-1.jpg",
+        "img/1_Intro/intro_bg2-2.jpg",
+        "img/1_Intro/intro_bg3-1.jpg",
+        "img/1_Intro/intro_bg3-2.jpg",
+        "img/1_Intro/intro_bg4-1.jpg",
+        "img/1_Intro/intro_bg4-2.jpg",
+        "img/1_Intro/intro_bg5.jpg",
         "img/1_Intro/intro_popup_objective.png",
         "img/1_Intro/skip_btn.png",
         "img/1_Intro/story_next_btn.png",
@@ -40,7 +40,7 @@ window.AR_MANIFEST = {
         "img/2_Exp1/btn_setting.png",
         "img/2_Exp1/btn_toggle_off.png",
         "img/2_Exp1/btn_toggle_on.png",
-        "img/2_Exp1/exp1_bg.png",
+        "img/2_Exp1/exp1_bg.jpg",
         "img/2_Exp1/exp1_box.png",
         "img/2_Exp1/exp1_fur.png",
         "img/2_Exp1/exp1_info.png",
@@ -71,14 +71,14 @@ window.AR_MANIFEST = {
     {
       "page": "bridge.html",
       "images": [
-        "img/3_Bridge/bridge_bg1-1.png",
-        "img/3_Bridge/bridge_bg1-2.png",
-        "img/3_Bridge/bridge_bg2-1.png",
-        "img/3_Bridge/bridge_bg2-2.png",
-        "img/3_Bridge/bridge_bg3-1.png",
-        "img/3_Bridge/bridge_bg3-2.png",
-        "img/3_Bridge/bridge_bg4-1.png",
-        "img/3_Bridge/bridge_bg4-2.png",
+        "img/3_Bridge/bridge_bg1-1.jpg",
+        "img/3_Bridge/bridge_bg1-2.jpg",
+        "img/3_Bridge/bridge_bg2-1.jpg",
+        "img/3_Bridge/bridge_bg2-2.jpg",
+        "img/3_Bridge/bridge_bg3-1.jpg",
+        "img/3_Bridge/bridge_bg3-2.jpg",
+        "img/3_Bridge/bridge_bg4-1.jpg",
+        "img/3_Bridge/bridge_bg4-2.jpg",
         "img/3_Bridge/bridge_popup_objective.png"
       ]
     },
@@ -114,7 +114,7 @@ window.AR_MANIFEST = {
     {
       "page": "end.html",
       "images": [
-        "img/5_End/end_bg.png",
+        "img/5_End/end_bg.jpg",
         "img/5_End/end_home.png",
         "img/5_End/end_image.png",
         "img/5_End/end_scrap.png",

@@ -131,7 +131,7 @@ $(function () {
   loadImg("pe_walk2", E + "exp1_player_walk2_nomal.png");
 
   const assets = [
-    E + "exp1_bg.png",
+    E + "exp1_bg.jpg",
     E + "exp1_player_stand.png",
     E + "exp1_player_stand_baggage.png",
     E + "exp1_player_walk1.png",

@@ -148,7 +148,7 @@
   }
   // ===== 표지 QR 버튼 + 확대 오버레이 =====
   // 설정: content/01_title.js → cover.qr { image, caption }
-  // QR이 여는 주소는 PNG 이미지 안에 들어 있음(https://www.bohun.or.kr/upload/bohunedu/digitaltextbook/bohunTour/mpvael5.html) — 주소를 바꾸려면 QR 이미지를 새로 만들어 교체
+  // QR 이미지 = 네이버 QR(https://m.site.naver.com/2m5HF). 연결 주소는 코드가 아니라 네이버 QR 관리 화면에서 변경 — 이미지는 그대로 둠
   let qrOv = null;
   function renderQrBtn(qr) {
     const b = el('button', 'qr-btn'); b.type = 'button'; b.setAttribute('aria-label', 'QR 코드 크게 보기');

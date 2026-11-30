@@ -13,7 +13,7 @@ window.TEXTBOOK_CONTENT = {
         "title": "나라사랑의 길"
       },
       "qr": {
-        "image": "assets/01_title/qr/qr_bohunTour_mpvael5.png",
+        "image": "assets/01_title/qr/qr_bohunTour_naver.png",
         "caption": "스마트폰·태블릿 카메라로 QR 코드를 찍어 보세요"
       }
     },

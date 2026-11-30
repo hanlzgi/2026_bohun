@@ -1952,3 +1952,19 @@ body:not(.on-note) .stage img { -webkit-touch-callout: none; }
 .end-btn:active { transform: translate(2px, 2px); }
 .end-btn.end-next { background: #5f68d4; }
 .end-btn.end-exit { background: #6b6b80; }
+
+/* ===== 표지 QR 버튼 + 확대 오버레이 (2026-11-30) ===== */
+.qr-btn { position: absolute; left: 197px; top: 46px; width: 84px; height: 84px; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border: 0; border-radius: 18px; background: var(--color-primary, #393973); color: #fff; font-family: var(--font-sans); font-weight: 800; font-size: 17px; line-height: 1; letter-spacing: .04em; cursor: pointer; box-shadow: 0 6px 16px rgba(20, 20, 70, .3); transition: transform .1s; }
+.qr-btn svg { width: 44px; height: 44px; }
+.qr-btn:hover { transform: scale(1.04); }
+.qr-btn:active { transform: translate(2px, 2px); }
+.qr-ov { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 85; display: none; align-items: center; justify-content: center; background: rgba(8, 8, 20, .78); cursor: pointer; }
+.qr-ov.open { display: flex; }
+.qr-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3.2vh 3.2vh 2.6vh; background: #fff; border-radius: 24px; box-shadow: 0 22px 55px rgba(0, 0, 0, .5); cursor: default; max-width: 92vw; }
+.qr-img { display: block; width: min(64vh, 80vw); height: min(64vh, 80vw); image-rendering: pixelated; }
+.qr-cap { margin-top: 1.6vh; color: #20194f; font-family: var(--font-sans); font-weight: 700; font-size: clamp(15px, 2.4vh, 24px); text-align: center; }
+.qr-cap:empty { display: none; }
+.qr-url { margin-top: .8vh; color: #6a6a8a; font-family: var(--font-sans); font-size: clamp(11px, 1.5vh, 15px); word-break: break-all; text-align: center; text-decoration: none; }
+.qr-url:hover { text-decoration: underline; }
+.qr-close { position: absolute; top: -18px; right: -18px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: #20194f; color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.qr-close svg { width: 22px; height: 22px; }

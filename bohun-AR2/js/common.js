@@ -662,7 +662,7 @@
 /* =========================================================================
    모바일(태블릿) 대응 — 2026-11-30 추가
    0) 실제 보이는 화면 크기를 재서 CSS 변수(--app-w/--app-h/--stage-w/--stage-h)로 전달, 16:9 근접 화면 판정(fit-cover)
-   0-b) 조이스틱(#joystick)은 체험 화면 틀이 아니라 브라우저 화면 기준 왼쪽 아래에 고정
+   0-b) 조이스틱(#joystick)은 체험 화면 틀이 아니라 브라우저의 '보이는 영역' 기준 왼쪽 아래에 고정
    1) 터치 기기 판별 → <html> 에 has-touch / no-touch 클래스 (조이스틱 노출 기준)
    2) 마우스 우클릭·길게 누르기 메뉴 차단(입력칸 제외), 이미지 드래그 차단
    3) 화면 끌기(스크롤 제스처) 차단 — iOS 브라우저가 주소창을 접으려다 높이가 바뀌는 것 방지
@@ -690,6 +690,13 @@
     var sw = cover ? Math.max(w, h * 16 / 9) : Math.min(w, h * 16 / 9);
     root.style.setProperty("--stage-w", sw + "px");
     root.style.setProperty("--stage-h", (sw * 9) / 16 + "px");
+    // 실제로 '보이는' 영역(visualViewport) — 조이스틱 위치 기준.
+    // iPad 크롬은 화면 고정 요소의 바닥(bottom) 기준을 보이는 화면보다 아래로 잡기 때문에
+    // bottom 으로 배치하면 조이스틱이 화면 밖으로 밀린다 → 보이는 영역의 위·높이로 직접 계산.
+    var vv = global.visualViewport;
+    root.style.setProperty("--vv-top", (vv ? vv.offsetTop : 0) + "px");
+    root.style.setProperty("--vv-left", (vv ? vv.offsetLeft : 0) + "px");
+    root.style.setProperty("--vv-h", (vv ? vv.height : h) + "px");
   }
   var raf = 0;
   function remeasure() {
@@ -705,6 +712,10 @@
     setTimeout(measure, 250);
   });
   global.addEventListener("pageshow", measure);
+  if (global.visualViewport) {
+    global.visualViewport.addEventListener("resize", remeasure);
+    global.visualViewport.addEventListener("scroll", remeasure);
+  }
   doc.addEventListener("DOMContentLoaded", measure);
 
   // 1) 터치 기기 판별

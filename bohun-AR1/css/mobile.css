@@ -5,7 +5,7 @@
       → iPad 크롬이 주소창을 접힌 것처럼 높이를 보고해 틀이 위아래로 튀던 문제 해결
    2) 페이지 스크롤·당겨서 새로고침·바운스 방지
    3) 길게 누르기 메뉴(이미지 저장 등)·이미지 드래그 방지
-   5) 조이스틱은 브라우저 화면 기준 왼쪽 아래 고정(.joy-fixed — common.js 가 틀 밖으로 옮김)
+   5) 조이스틱은 브라우저의 보이는 영역 기준 왼쪽 아래 고정(.joy-fixed — common.js 가 틀 밖으로 옮김)
    4) 화면비가 16:9에 가까운 기기(약 1.65~1.9)는 검은 여백 대신 16:9 화면을 꽉 채우고
       넘치는 가장자리를 조금 잘라냄(html.fit-cover — common.js 가 판정)
    ※ 되돌리기: import.css 의 @import url(mobile.css); 한 줄 삭제
@@ -75,11 +75,13 @@ html.fit-cover .subtitle {
   padding-left: 5%;
 }
 
-/* 5) 조이스틱 — 브라우저 화면 기준 (원래 틀 기준 비율 left/bottom/width 를 유지, 기준점만 변경) */
+/* 5) 조이스틱 — 브라우저의 '보이는 영역' 기준 (원래 틀 기준 비율 left/bottom/width 를 유지, 기준점만 변경)
+      bottom 대신 top = 보이는 영역 위 + 보이는 높이 − 아래 여백 − 조이스틱 크기 로 계산 (iPad 크롬 대응) */
 .joystick.joy-fixed {
   position: fixed;
-  left: calc(var(--stage-w) * var(--joy-left, 0.06));
-  bottom: calc(var(--stage-h) * var(--joy-bottom, 0.08));
+  left: calc(var(--vv-left, 0px) + var(--stage-w) * var(--joy-left, 0.06));
+  top: calc(var(--vv-top, 0px) + var(--vv-h, var(--app-h)) - var(--stage-h) * var(--joy-bottom, 0.08) - var(--stage-w) * var(--joy-w, 0.15));
+  bottom: auto;
   width: calc(var(--stage-w) * var(--joy-w, 0.15));
   height: auto;
   aspect-ratio: 1 / 1;

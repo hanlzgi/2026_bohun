@@ -661,14 +661,46 @@
 
 /* =========================================================================
    모바일(태블릿) 대응 — 2026-11-30 추가
+   0) 실제 보이는 화면 크기를 재서 CSS 변수(--app-w/--app-h)로 전달, 16:9 근접 화면 판정(fit-cover)
    1) 터치 기기 판별 → <html> 에 has-touch / no-touch 클래스 (조이스틱 노출 기준)
    2) 마우스 우클릭·길게 누르기 메뉴 차단(입력칸 제외), 이미지 드래그 차단
-   3) 탭을 숨기거나 다른 앱으로 전환하면 모든 소리 일시정지 → 돌아오면 이어서 재생
+   3) 화면 끌기(스크롤 제스처) 차단 — iOS 브라우저가 주소창을 접으려다 높이가 바뀌는 것 방지
+   4) 탭을 숨기거나 다른 앱으로 전환하면 모든 소리 일시정지 → 돌아오면 이어서 재생
    ========================================================================= */
 (function (global) {
   "use strict";
   var doc = document;
   var root = doc.documentElement;
+
+  // 0) 화면 크기
+  var cover = false;
+  function measure() {
+    var w = global.innerWidth || root.clientWidth;
+    var h = global.innerHeight || root.clientHeight;
+    if (!w || !h) return;
+    root.style.setProperty("--app-w", w + "px");
+    root.style.setProperty("--app-h", h + "px");
+    // 16:9 근접 판정 — 경계에서 깜빡이지 않도록 여유(±0.02)를 둠
+    var a = w / h;
+    var lo = 1.65, hi = 1.9, m = 0.02;
+    cover = cover ? a >= lo - m && a <= hi + m : a >= lo && a <= hi;
+    root.classList.toggle("fit-cover", cover);
+  }
+  var raf = 0;
+  function remeasure() {
+    if (raf) return;
+    raf = (global.requestAnimationFrame || setTimeout)(function () {
+      raf = 0;
+      measure();
+    });
+  }
+  measure();
+  global.addEventListener("resize", remeasure);
+  global.addEventListener("orientationchange", function () {
+    setTimeout(measure, 250);
+  });
+  global.addEventListener("pageshow", measure);
+  doc.addEventListener("DOMContentLoaded", measure);
 
   // 1) 터치 기기 판별
   var hasTouch =
@@ -689,7 +721,16 @@
     if (!isEditable(e.target)) e.preventDefault();
   });
 
-  // 3) 탭 비활성화 시 소리 정지
+  // 3) 화면 끌기 차단 (게임 조작은 각 요소의 이벤트로 그대로 동작)
+  doc.addEventListener(
+    "touchmove",
+    function (e) {
+      if (!isEditable(e.target) && e.cancelable) e.preventDefault();
+    },
+    { passive: false }
+  );
+
+  // 4) 탭 비활성화 시 소리 정지
   var media = new Set(); // 재생된 적 있는 오디오/비디오
   var resumeList = [];
   var P = global.HTMLMediaElement && global.HTMLMediaElement.prototype;
@@ -727,6 +768,7 @@
           }
         } catch (e) {}
       });
+      measure();
     }
   }
   doc.addEventListener("visibilitychange", onVisibility);

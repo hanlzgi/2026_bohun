@@ -64,7 +64,7 @@ window.AR_MANIFEST = {
         "img/4_EXP2/btn_setting.png",
         "img/4_EXP2/btn_toggle_off.png",
         "img/4_EXP2/btn_toggle_on.png",
-        "img/4_EXP2/exp2_bg.png",
+        "img/4_EXP2/exp2_bg.jpg",
         "img/4_EXP2/exp2_game_bg.png",
         "img/4_EXP2/exp2_hit_line.png",
         "img/4_EXP2/exp2_info.png",
@@ -107,7 +107,7 @@ window.AR_MANIFEST = {
         "img/6_EXP3/btn_setting.png",
         "img/6_EXP3/btn_toggle_off.png",
         "img/6_EXP3/btn_toggle_on.png",
-        "img/6_EXP3/exp3_bg.png",
+        "img/6_EXP3/exp3_bg.jpg",
         "img/6_EXP3/exp3_info.png",
         "img/6_EXP3/exp3_jeep.png",
         "img/6_EXP3/exp3_msg_start.png",
@@ -127,7 +127,7 @@ window.AR_MANIFEST = {
     {
       "page": "end.html",
       "images": [
-        "img/7_END/end_bg.png",
+        "img/7_END/end_bg.jpg",
         "img/7_END/end_home.png",
         "img/7_END/end_image.png",
         "img/7_END/end_scrap.png",

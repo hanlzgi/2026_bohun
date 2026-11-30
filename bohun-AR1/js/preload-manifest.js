@@ -17,7 +17,7 @@ window.AR_MANIFEST = {
     {
       "page": "index.html",
       "images": [
-        "img/0_TITLE/title_bg.png",
+        "img/0_TITLE/title_bg.jpg",
         "img/0_TITLE/touch_btn.png"
       ]
     },
@@ -26,15 +26,15 @@ window.AR_MANIFEST = {
       "images": [
         "img/1_INTRO/icon_touch.png",
         "img/1_INTRO/icon_touch_effect.png",
-        "img/1_INTRO/intro_bg1-1.png",
-        "img/1_INTRO/intro_bg1-2.png",
-        "img/1_INTRO/intro_bg2-1.png",
-        "img/1_INTRO/intro_bg2-2.png",
-        "img/1_INTRO/intro_bg3-1.png",
-        "img/1_INTRO/intro_bg3-2.png",
-        "img/1_INTRO/intro_bg3-3.png",
-        "img/1_INTRO/intro_bg4-1.png",
-        "img/1_INTRO/intro_bg4-2.png",
+        "img/1_INTRO/intro_bg1-1.jpg",
+        "img/1_INTRO/intro_bg1-2.jpg",
+        "img/1_INTRO/intro_bg2-1.jpg",
+        "img/1_INTRO/intro_bg2-2.jpg",
+        "img/1_INTRO/intro_bg3-1.jpg",
+        "img/1_INTRO/intro_bg3-2.jpg",
+        "img/1_INTRO/intro_bg3-3.jpg",
+        "img/1_INTRO/intro_bg4-1.jpg",
+        "img/1_INTRO/intro_bg4-2.jpg",
         "img/1_INTRO/intro_popup_objective.png",
         "img/1_INTRO/skip_btn.png",
         "img/1_INTRO/story_next_btn.png",
@@ -48,10 +48,10 @@ window.AR_MANIFEST = {
     {
       "page": "bridge1.html",
       "images": [
-        "img/3_Bridge1/bridge1_bg1-1.png",
-        "img/3_Bridge1/bridge1_bg1-2.png",
-        "img/3_Bridge1/bridge1_bg2-1.png",
-        "img/3_Bridge1/bridge1_bg2-2.png",
+        "img/3_Bridge1/bridge1_bg1-1.jpg",
+        "img/3_Bridge1/bridge1_bg1-2.jpg",
+        "img/3_Bridge1/bridge1_bg2-1.jpg",
+        "img/3_Bridge1/bridge1_bg2-2.jpg",
         "img/3_Bridge1/bridge1_popup_objective.png"
       ]
     },
@@ -91,10 +91,10 @@ window.AR_MANIFEST = {
     {
       "page": "bridge2.html",
       "images": [
-        "img/5_Bridge2/bridge2_bg1-1.png",
-        "img/5_Bridge2/bridge2_bg1-2.png",
-        "img/5_Bridge2/bridge2_bg2-1.png",
-        "img/5_Bridge2/bridge2_bg2-2.png",
+        "img/5_Bridge2/bridge2_bg1-1.jpg",
+        "img/5_Bridge2/bridge2_bg1-2.jpg",
+        "img/5_Bridge2/bridge2_bg2-1.jpg",
+        "img/5_Bridge2/bridge2_bg2-2.jpg",
         "img/5_Bridge2/bridge2_popup_objective.png"
       ]
     },

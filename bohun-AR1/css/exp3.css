@@ -56,11 +56,9 @@
   transform: translate(-50%, -50%);
   will-change: transform;
 }
-/* PC(1025px↑) = 방향키 조작 → 조이스틱 숨김. 모바일은 조이스틱 노출. */
-@media (min-width: 1025px) {
-  .joystick {
-    display: none;
-  }
+/* 2026-11-30: 터치 불가 기기(마우스·키보드 PC)만 조이스틱 숨김 — 판별은 common.js(html.no-touch) */
+html.no-touch .joystick {
+  display: none;
 }
 
 /* 서신 전달 안내 토스트 */

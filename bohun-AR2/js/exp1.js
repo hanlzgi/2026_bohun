@@ -603,8 +603,8 @@ $(function () {
     AR.openPopup("#tutorialDim");
   }
 
-  // PC(뷰포트 1025px↑) = 방향키 / 모바일 = 조이스틱
-  const isPC = () => window.innerWidth >= 1025;
+  // 2026-11-30: 화면 폭이 아니라 터치 가능 여부로 판단(태블릿에서 조이스틱 노출). 방향키는 항상 사용 가능.
+  const isPC = () => !window.AR_HAS_TOUCH;
 
   /* ----- PC: 방향키 입력 ----- */
   (function bindKeys() {
@@ -617,7 +617,7 @@ $(function () {
     };
     function apply() {
       if (!input) return;
-      if (!started || over || !isPC()) {
+      if (!started || over) {
         input.x = 0;
         input.y = 0;
         return;
@@ -680,6 +680,7 @@ $(function () {
       );
     }
     function end() {
+      if (!active) return; // 조이스틱을 잡지 않은 터치/클릭은 무시(시작 전 input 미생성 오류 방지)
       active = false;
       input.x = 0;
       input.y = 0;

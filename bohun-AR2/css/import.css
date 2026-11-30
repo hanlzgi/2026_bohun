@@ -1,9 +1,10 @@
 @charset "UTF-8";
-/* Pretendard (가변·동적 서브셋) — 사용 글자(한글/숫자 등)만 woff2 조각으로 로드 */
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css");
+/* Pretendard — 로컬 폰트(2026-11-30, CDN 대체) */
+@import url(../fonts/pretendard/pretendard.css);
 @import url(reset.css);
 @import url(common.css);
 @import url(main.css);
 @import url(exp.css);
 @import url(exp1.css);
 @import url(end.css);
+@import url(mobile.css);

@@ -106,9 +106,7 @@
   will-change: transform;
 }
 
-/* 모바일(세로/좁은 가로)에서만 조이스틱 노출 */
-@media (max-width: 1024px) {
-  .joystick {
-    display: block;
-  }
+/* 2026-11-30: 터치 가능 기기에서 조이스틱 노출 — 판별은 common.js(html.has-touch) */
+html.has-touch .joystick {
+  display: block;
 }

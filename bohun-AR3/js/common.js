@@ -658,3 +658,80 @@
     prefetchFlow();
   });
 })(window);
+
+/* =========================================================================
+   모바일(태블릿) 대응 — 2026-11-30 추가
+   1) 터치 기기 판별 → <html> 에 has-touch / no-touch 클래스 (조이스틱 노출 기준)
+   2) 마우스 우클릭·길게 누르기 메뉴 차단(입력칸 제외), 이미지 드래그 차단
+   3) 탭을 숨기거나 다른 앱으로 전환하면 모든 소리 일시정지 → 돌아오면 이어서 재생
+   ========================================================================= */
+(function (global) {
+  "use strict";
+  var doc = document;
+  var root = doc.documentElement;
+
+  // 1) 터치 기기 판별
+  var hasTouch =
+    "ontouchstart" in global ||
+    (navigator.maxTouchPoints || 0) > 0 ||
+    (global.matchMedia && global.matchMedia("(any-pointer: coarse)").matches);
+  root.classList.add(hasTouch ? "has-touch" : "no-touch");
+  global.AR_HAS_TOUCH = !!hasTouch;
+
+  // 2) 우클릭 / 길게 누르기 메뉴 / 드래그 차단
+  function isEditable(t) {
+    return t && t.closest && t.closest("input, textarea, [contenteditable='true']");
+  }
+  doc.addEventListener("contextmenu", function (e) {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+  doc.addEventListener("dragstart", function (e) {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+
+  // 3) 탭 비활성화 시 소리 정지
+  var media = new Set(); // 재생된 적 있는 오디오/비디오
+  var resumeList = [];
+  var P = global.HTMLMediaElement && global.HTMLMediaElement.prototype;
+  var origPlay = P && P.play;
+  if (origPlay) {
+    P.play = function () {
+      media.add(this);
+      if (doc.hidden) {
+        // 숨겨진 상태에서 새로 재생하려는 소리는 막고, 돌아왔을 때 재생
+        if (resumeList.indexOf(this) < 0) resumeList.push(this);
+        return Promise.resolve();
+      }
+      return origPlay.apply(this, arguments);
+    };
+  }
+  function onVisibility() {
+    if (!origPlay) return;
+    if (doc.hidden) {
+      media.forEach(function (m) {
+        try {
+          if (!m.paused && !m.ended) {
+            if (resumeList.indexOf(m) < 0) resumeList.push(m);
+            m.pause();
+          }
+        } catch (e) {}
+      });
+    } else {
+      var list = resumeList;
+      resumeList = [];
+      list.forEach(function (m) {
+        try {
+          if (m.paused && !m.ended) {
+            var p = origPlay.call(m);
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+      });
+    }
+  }
+  doc.addEventListener("visibilitychange", onVisibility);
+  // 페이지를 떠날 때는 다시 재생하지 않음
+  global.addEventListener("pagehide", function () {
+    resumeList = [];
+  });
+})(window);

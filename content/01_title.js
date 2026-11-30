@@ -11,6 +11,11 @@ window.TEXTBOOK_CONTENT = {
       "meta": {
         "eyebrow": "국외 보훈 탐방 교재",
         "title": "나라사랑의 길"
+      },
+      "qr": {
+        "url": "https://www.bohun.or.kr/upload/bohunedu/digitaltextbook/bohunTour/mpvael5.html",
+        "image": "assets/01_title/qr/qr_bohunTour_mpvael5.png",
+        "caption": "스마트폰·태블릿 카메라로 QR 코드를 찍어 보세요"
       }
     },
     {

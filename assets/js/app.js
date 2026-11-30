@@ -146,10 +146,36 @@
     hot.addEventListener('click', () => { const m = /^course(\d)$/.exec(c.id || ''); goId(m ? 'c' + m[1] + '-map' : 'c1-map'); });
     return hot;
   }
+  // ===== 표지 QR 버튼 + 확대 오버레이 =====
+  // 링크·이미지 설정은 content/01_title.js → cover.qr { url, image, caption }
+  // 주의: QR 이미지(PNG)에는 생성 당시 주소가 박혀 있음. url만 바꾸면 화면 링크 글자만 바뀌고 '찍었을 때 열리는 주소'는 그대로.
+  const QR_ICON = '<svg viewBox="0 0 40 40" fill="#fff"><path d="M7 7h11v11H7zM10 10v5h5v-5zM22 7h11v11H22zM25 10v5h5v-5zM7 22h11v11H7zM10 25v5h5v-5z" fill-rule="evenodd"/><rect x="22" y="22" width="4" height="4"/><rect x="29" y="22" width="4" height="4"/><rect x="25.5" y="25.5" width="4" height="4"/><rect x="22" y="29" width="4" height="4"/><rect x="29" y="29" width="4" height="4"/></svg>';
+  let qrOv = null;
+  function renderQrBtn(qr) {
+    const b = el('button', 'qr-btn'); b.type = 'button'; b.setAttribute('aria-label', 'QR 코드 크게 보기');
+    b.innerHTML = QR_ICON + '<span>QR</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); openQr(qr); });
+    return b;
+  }
+  function openQr(qr) {
+    if (!qrOv) {
+      qrOv = el('div', 'qr-ov'); qrOv.setAttribute('role', 'dialog'); qrOv.setAttribute('aria-modal', 'true'); qrOv.setAttribute('aria-label', 'QR 코드');
+      qrOv.innerHTML = '<div class="qr-card"><button type="button" class="qr-close" aria-label="닫기"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="20" y2="20"/><line x1="20" y1="6" x2="6" y2="20"/></svg></button><img class="qr-img" alt="교재 바로가기 QR 코드" draggable="false"><div class="qr-cap"></div><a class="qr-url" target="_blank" rel="noopener"></a></div>';
+      qrOv.addEventListener('click', closeQr);
+      qrOv.querySelector('.qr-card').addEventListener('click', e => e.stopPropagation());
+      qrOv.querySelector('.qr-close').addEventListener('click', closeQr);
+      document.body.appendChild(qrOv);
+    }
+    qrOv.querySelector('.qr-img').src = qr.image + V;
+    qrOv.querySelector('.qr-cap').textContent = qr.caption || '';
+    const a = qrOv.querySelector('.qr-url'); a.href = qr.url; a.textContent = qr.url;
+    qrOv.classList.add('open');
+  }
+  function closeQr() { if (qrOv) qrOv.classList.remove('open'); }
   function renderEditable(page, root) {
     const cp = CONTENT.pages.find(x => x.id === CONTENT_KEY[page.id]);
     if (page.type === 'toc') { root.classList.add('framed'); root.appendChild(el('div', 'frm-panel')); }
-    else if (page.type === 'title') { root.classList.add('framed'); const ci = el('img', 'cover-img'); ci.src = page.bg + V; ci.draggable = false; root.appendChild(ci); }
+    else if (page.type === 'title') { root.classList.add('framed'); const ci = el('img', 'cover-img'); ci.src = page.bg + V; ci.draggable = false; root.appendChild(ci); if (cp && cp.qr) root.appendChild(renderQrBtn(cp.qr)); }
     else { const bg = el('div', 'bg'); bg.style.backgroundImage = `url("${page.bg}${V}")`; root.appendChild(bg); }
     if (cp) { (cp.texts || []).forEach(t => root.appendChild(renderText(t))); (cp.cards || []).forEach(c => root.appendChild(renderCard(c))); }
   }
@@ -831,6 +857,7 @@
   pagerInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); pagerJump(); pagerInput.blur(); } else if(e.key==='Escape'){ pagerInput.value=(idx+1); pagerInput.blur(); } e.stopPropagation(); });
   pagerInput.addEventListener('blur',pagerJump);
   document.addEventListener('keydown',e=>{
+    if(qrOv && qrOv.classList.contains('open')){ if(e.key==='Escape') closeQr(); return; }
     if(sov.classList.contains('open')){ if(e.key==='Escape')closeSearch(); return; }
     if(ZOOM.on && e.key==='Escape'){ zoomOff(); return; }
     if(tocDim && tocDim.classList.contains('show')){ if(e.key==='Escape') closeToc(); return; }

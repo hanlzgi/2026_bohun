@@ -661,7 +661,8 @@
 
 /* =========================================================================
    모바일(태블릿) 대응 — 2026-11-30 추가
-   0) 실제 보이는 화면 크기를 재서 CSS 변수(--app-w/--app-h)로 전달, 16:9 근접 화면 판정(fit-cover)
+   0) 실제 보이는 화면 크기를 재서 CSS 변수(--app-w/--app-h/--stage-w/--stage-h)로 전달, 16:9 근접 화면 판정(fit-cover)
+   0-b) 조이스틱(#joystick)은 체험 화면 틀이 아니라 브라우저 화면 기준 왼쪽 아래에 고정
    1) 터치 기기 판별 → <html> 에 has-touch / no-touch 클래스 (조이스틱 노출 기준)
    2) 마우스 우클릭·길게 누르기 메뉴 차단(입력칸 제외), 이미지 드래그 차단
    3) 화면 끌기(스크롤 제스처) 차단 — iOS 브라우저가 주소창을 접으려다 높이가 바뀌는 것 방지
@@ -685,6 +686,10 @@
     var lo = 1.65, hi = 1.9, m = 0.02;
     cover = cover ? a >= lo - m && a <= hi + m : a >= lo && a <= hi;
     root.classList.toggle("fit-cover", cover);
+    // 체험 화면(16:9 틀)의 실제 크기 — 브라우저 기준으로 배치하는 요소(조이스틱)의 크기 단위
+    var sw = cover ? Math.max(w, h * 16 / 9) : Math.min(w, h * 16 / 9);
+    root.style.setProperty("--stage-w", sw + "px");
+    root.style.setProperty("--stage-h", (sw * 9) / 16 + "px");
   }
   var raf = 0;
   function remeasure() {
@@ -709,6 +714,44 @@
     (global.matchMedia && global.matchMedia("(any-pointer: coarse)").matches);
   root.classList.add(hasTouch ? "has-touch" : "no-touch");
   global.AR_HAS_TOUCH = !!hasTouch;
+
+  // 0-b) 조이스틱: 브라우저 화면 기준 배치(터치 기기만)
+  //  - 원래 CSS 의 위치·크기 비율(틀 기준 left/bottom/width %)을 읽어 그대로 쓰되,
+  //    기준점을 틀이 아니라 브라우저 왼쪽 아래로 바꾼다 → 휴대폰은 좌측 검은 여백, 태블릿은 거의 그대로.
+  //  - 틀 밖(body)으로 옮기므로 팝업(딤드)·시작 안내·세로모드 안내가 떠 있으면 숨긴다.
+  function mountJoystick() {
+    var joy = doc.getElementById("joystick");
+    var stage = doc.querySelector(".wrap > .container");
+    if (!joy || !stage || !hasTouch || joy.classList.contains("joy-fixed")) return;
+    var c = stage.getBoundingClientRect();
+    var r = joy.getBoundingClientRect();
+    var lx = 0.06, by = 0.08, jw = 0.15;
+    if (c.width > 0 && r.width > 0) {
+      lx = (r.left - c.left) / c.width;
+      by = (c.bottom - r.bottom) / c.height;
+      jw = r.width / c.width;
+    }
+    joy.style.setProperty("--joy-left", lx);
+    joy.style.setProperty("--joy-bottom", by);
+    joy.style.setProperty("--joy-w", jw);
+    doc.body.appendChild(joy);
+    joy.classList.add("joy-fixed");
+    var sync = function () {
+      var blocked = false;
+      var list = stage.querySelectorAll(".dimmed.flex, .game-start:not(.display-none)");
+      for (var i = 0; i < list.length; i++) {
+        if (global.getComputedStyle(list[i]).display !== "none") { blocked = true; break; }
+      }
+      joy.classList.toggle("joy-hidden", blocked);
+    };
+    sync();
+    if (global.MutationObserver) {
+      new MutationObserver(sync).observe(stage, { subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    }
+  }
+  doc.addEventListener("DOMContentLoaded", function () {
+    (global.requestAnimationFrame || setTimeout)(mountJoystick);
+  });
 
   // 2) 우클릭 / 길게 누르기 메뉴 / 드래그 차단
   function isEditable(t) {

@@ -45,7 +45,7 @@ $(function () {
   const GAP = { symbol: 940 / SPEED, letter: 1840 / SPEED, word: 3000 / SPEED };
 
   const assets = [
-    "img/4_EXP2/exp2_bg.png",
+    "img/4_EXP2/exp2_bg.jpg",
     "img/4_EXP2/exp2_game_bg.png",
     "img/4_EXP2/exp2_hit_line.png",
     "img/4_EXP2/exp2_morse_on.png",

@@ -3,8 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Unity WebGL Player | webAR_narasarang_AR</title>
+    <title>한국의 호소 - 헤이그 특사(AR)</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link rel="shortcut icon" href="../favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="stylesheet" href="../fonts/pretendard/pretendard.css">
+    <!-- 2026-12-01 모바일 대응(우클릭·화면끌기 차단, 탭 숨김 시 소리 정지) — Unity 로더보다 먼저 -->
+    <script src="../js/unity-mobile.js"></script>
 
     <style>
         html{
@@ -73,7 +78,7 @@
             background: #1a1a1e;
             z-index: 9999;
             color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
             text-align: center;
             padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
             box-sizing: border-box;

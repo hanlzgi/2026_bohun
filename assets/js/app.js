@@ -41,14 +41,21 @@
   const V = '?v=20261123';
   const pad3 = n => String(n).padStart(3, '0');
 
-  // aspect-ratio 미지원 구형 브라우저(Chromium<88 등) 폴백 — stageWrap 크기를 JS로 계산
-  const AR_OK = window.CSS && CSS.supports && CSS.supports('aspect-ratio', '16 / 9');
+  // 2026-12-01: 무대 크기를 '실제로 보이는 화면' 기준으로 JS 계산 (모든 브라우저)
+  //  - CSS 100vh 는 모바일에서 주소창이 접힌 높이 기준이라 스마트폰에서 무대 아래가 잘렸음
+  //  - 스마트폰(짧은 변 600px 미만 + 터치)은 body.is-phone → 하단 페이지 번호 UI 숨김
+  function viewSize() {
+    const vv = window.visualViewport;
+    return { W: vv ? vv.width : window.innerWidth, H: vv ? vv.height : window.innerHeight };
+  }
   function sizeWrap() {
-    if (AR_OK) return;
-    const W = window.innerWidth, H = window.innerHeight;
+    const { W, H } = viewSize();
     const w = Math.min(W, H * 16 / 9);
     wrap.style.width = w + 'px';
     wrap.style.height = (w * 9 / 16) + 'px';
+    const touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    const shortSide = Math.min(window.screen ? screen.width : W, window.screen ? screen.height : H);
+    document.body.classList.toggle('is-phone', touch && shortSide < 600);
   }
 
   function scaleF() { return wrap.clientWidth / STAGE_W; }
@@ -61,6 +68,7 @@
     });
   }
   window.addEventListener('resize', () => { if (ZOOM.on) zoomOff(true); sizeWrap(); layout(); checkPortrait(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (ZOOM.on) return; sizeWrap(); layout(); });
 
   let tT;
   function toast(msg, ms) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => toastEl.classList.remove('show'), ms || 2200); }
@@ -752,7 +760,16 @@
   sin.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const f=sres.querySelector('.res[data-id]'); if(f){ e.preventDefault(); f.click(); } } });
   document.getElementById('searchClose').addEventListener('click',closeSearch);
 
-  function checkPortrait(){ document.body.classList.toggle('is-portrait', window.innerHeight>window.innerWidth); }
+  // 2026-12-01: 세로 화면 안내는 화면을 한 번 터치하면 닫히고, 이후(이 창에서)는 세로로도 그대로 볼 수 있음
+  let portraitOk = false;
+  try { portraitOk = sessionStorage.getItem('bohun-portrait-ok') === '1'; } catch (e) {}
+  function checkPortrait(){ document.body.classList.toggle('is-portrait', !portraitOk && window.innerHeight>window.innerWidth); }
+  const portraitEl = document.querySelector('.portrait');
+  if (portraitEl) portraitEl.addEventListener('click', () => {
+    portraitOk = true;
+    try { sessionStorage.setItem('bohun-portrait-ok', '1'); } catch (e) {}
+    checkPortrait(); sizeWrap(); layout();
+  });
 
   // ===== 목차 팝업 — top '목차' 버튼. 코스 헤더→map, 사전조사→prestudy, 그룹→개론, 세부→읽기자료 =====
   const TOC_DATA = [

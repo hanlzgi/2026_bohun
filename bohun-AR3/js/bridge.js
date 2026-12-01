@@ -20,7 +20,7 @@ $(function () {
     {
       img: B + "bridge_bg1-1.jpg",
       text: "1950년 12월, 흥남항에서는 연합군의 대규모 철수 작전이 진행되고 있었다.",
-      vo: "bridge_1-1.mp3",
+      voOnTouch: "bridge_1-1.mp3", // 2026-12-01: 첫 컷은 자동재생이 막히므로 첫 터치 후 재생(아래 onFirstTouch)
       next: true,
     },
     // 연결2-1 : 부두를 메운 피란민 — 어머니와 아이 터치(자막 없음)
@@ -79,7 +79,7 @@ $(function () {
     ]);
 
   AR.preload(assets).then(() => {
-    AR.CutRunner({
+    const runner = AR.CutRunner({
       stage: ".container",
       bg: "#cutBg",
       textEl: "#subtitleText",
@@ -91,7 +91,26 @@ $(function () {
       cuts,
       onEnd: showObjective, // 마지막 컷 [다음] → 목표② → [확인] → 4_EXP②-AR
       onSkip: showObjective,
-    }).start();
+    });
+    runner.start();
+
+    // 2026-12-01: 첫 컷(연결1-1) 내레이션은 페이지 진입 직후 자동재생이 브라우저에서 막힐 수 있어
+    // 첫 터치 때 재생한다. 첫 터치가 [다음] 이면 그 터치는 내레이션 시작에만 쓰고 컷은 넘기지 않는다.
+    // ([건너뛰기] 를 먼저 누르면 내레이션 없이 건너뜀)
+    let firstVoDone = false;
+    function onFirstTouch(e) {
+      if (firstVoDone) return;
+      firstVoDone = true;
+      document.removeEventListener("click", onFirstTouch, true);
+      const t = e.target;
+      if (runner.current() !== 0 || (t.closest && t.closest("#btnSkip"))) return;
+      AR.Sound.playNarration("audio/narrations/" + cuts[0].voOnTouch);
+      if (t.closest && t.closest("#btnNext")) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }
+    document.addEventListener("click", onFirstTouch, true);
   });
 
   function showObjective() {

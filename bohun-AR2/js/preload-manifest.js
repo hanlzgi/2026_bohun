@@ -84,32 +84,7 @@ window.AR_MANIFEST = {
     },
     {
       "page": "exp2.html",
-      "images": [
-        "img/4_Exp2-AR/ar_loading_bar.png",
-        "img/4_Exp2-AR/ar_loading_bg.png",
-        "img/4_Exp2-AR/ar_mode_ground_btn.png",
-        "img/4_Exp2-AR/ar_mode_no_tracking_btn.png",
-        "img/4_Exp2-AR/ar_scan_btn.png",
-        "img/4_Exp2-AR/ar_scan_grid.png",
-        "img/4_Exp2-AR/ar_scan_txt_guide.png",
-        "img/4_Exp2-AR/ar_select_bg.png",
-        "img/4_Exp2-AR/btn_close.png",
-        "img/4_Exp2-AR/btn_home.png",
-        "img/4_Exp2-AR/btn_info.png",
-        "img/4_Exp2-AR/btn_setting.png",
-        "img/4_Exp2-AR/btn_toggle_off.png",
-        "img/4_Exp2-AR/btn_toggle_on.png",
-        "img/4_Exp2-AR/exp2_btn_start.png",
-        "img/4_Exp2-AR/exp2_btn_turn.png",
-        "img/4_Exp2-AR/exp2_info.png",
-        "img/4_Exp2-AR/exp2_msg_start.png",
-        "img/4_Exp2-AR/exp2_popup_finish.png",
-        "img/4_Exp2-AR/exp2_progress_bar.png",
-        "img/4_Exp2-AR/exp2_progress_bg.png",
-        "img/4_Exp2-AR/exp_popup_btn_next.png",
-        "img/4_Exp2-AR/exp_popup_btn_retry.png",
-        "img/4_Exp2-AR/exp_setting.png"
-      ]
+      "images": []
     },
     {
       "page": "end.html",

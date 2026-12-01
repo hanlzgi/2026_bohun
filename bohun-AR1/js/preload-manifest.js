@@ -2,7 +2,6 @@
    페이지별·흐름 순서대로 정리된 전체 이미지 매니페스트(프로젝트 전역 프리로드용). */
 window.AR_MANIFEST = {
   "common": [
-    "img/common/btn_close.png",
     "img/common/btn_home.png",
     "img/common/btn_toggle_off.png",
     "img/common/btn_toggle_on.png",
@@ -25,7 +24,6 @@ window.AR_MANIFEST = {
       "page": "intro.html",
       "images": [
         "img/1_INTRO/icon_touch.png",
-        "img/1_INTRO/icon_touch_effect.png",
         "img/1_INTRO/intro_bg1-1.jpg",
         "img/1_INTRO/intro_bg1-2.jpg",
         "img/1_INTRO/intro_bg2-1.jpg",
@@ -59,11 +57,8 @@ window.AR_MANIFEST = {
       "page": "exp2.html",
       "images": [
         "img/4_EXP2/btn_close.png",
-        "img/4_EXP2/btn_home.png",
         "img/4_EXP2/btn_info.png",
         "img/4_EXP2/btn_setting.png",
-        "img/4_EXP2/btn_toggle_off.png",
-        "img/4_EXP2/btn_toggle_on.png",
         "img/4_EXP2/exp2_bg.jpg",
         "img/4_EXP2/exp2_game_bg.png",
         "img/4_EXP2/exp2_hit_line.png",
@@ -80,12 +75,7 @@ window.AR_MANIFEST = {
         "img/4_EXP2/exp2_text_N.png",
         "img/4_EXP2/exp2_text_S.png",
         "img/4_EXP2/exp2_text_kor.png",
-        "img/4_EXP2/exp_gage_bg.png",
-        "img/4_EXP2/exp_popup_btn_next.png",
-        "img/4_EXP2/exp_popup_btn_retry.png",
-        "img/4_EXP2/exp_setting.png",
-        "img/4_EXP2/icon_touch.png",
-        "img/4_EXP2/icon_touch_effect.png"
+        "img/4_EXP2/icon_touch.png"
       ]
     },
     {
@@ -102,11 +92,8 @@ window.AR_MANIFEST = {
       "page": "exp3.html",
       "images": [
         "img/6_EXP3/btn_close.png",
-        "img/6_EXP3/btn_home.png",
         "img/6_EXP3/btn_info.png",
         "img/6_EXP3/btn_setting.png",
-        "img/6_EXP3/btn_toggle_off.png",
-        "img/6_EXP3/btn_toggle_on.png",
         "img/6_EXP3/exp3_bg.jpg",
         "img/6_EXP3/exp3_info.png",
         "img/6_EXP3/exp3_jeep.png",
@@ -116,12 +103,8 @@ window.AR_MANIFEST = {
         "img/6_EXP3/exp3_spot.png",
         "img/6_EXP3/exp3_spot_done.png",
         "img/6_EXP3/exp3_susin.png",
-        "img/6_EXP3/exp_gage_bg.png",
         "img/6_EXP3/exp_joystick.png",
-        "img/6_EXP3/exp_joystick_bg.png",
-        "img/6_EXP3/exp_popup_btn_next.png",
-        "img/6_EXP3/exp_popup_btn_retry.png",
-        "img/6_EXP3/exp_setting.png"
+        "img/6_EXP3/exp_joystick_bg.png"
       ]
     },
     {

@@ -154,10 +154,15 @@
      - 가운데 것들(영상·제목·선택하기·메뉴)은 틀 기준 → 서로의 비례가 유지된다
      1rem 은 예전과 똑같이 '틀' 의 짧은 변 1% 다. 그래서 글자·버튼 크기는 그대로다. */
   function fitStage() {
-    var w = dom.app.clientWidth;
-    var h = dom.app.clientHeight;
+    /* 2026-12-01: 화면 크기는 CSS 100%(모바일에서 주소창 높이 차이로 실제 화면보다 커질 수 있음) 대신
+       브라우저가 알려 주는 '실제로 보이는 크기' 로 잡는다 — 교재·AR 과 같은 방식. 이 값으로 #app 을 고정해 스크롤이 생기지 않게 한다. */
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
     var fw, fh, fl, ft, i;
     if (!w || !h) { return; }
+    dom.app.style.width  = w + 'px';
+    dom.app.style.height = h + 'px';
+    document.body.style.height = h + 'px';
 
     dom.stage.style.width  = w + 'px';
     dom.stage.style.height = h + 'px';
@@ -1404,7 +1409,14 @@
 
     fitStage();
     on(window, 'resize', fitStage);
-    on(window, 'orientationchange', function () { setTimeout(fitStage, 120); });
+    on(window, 'orientationchange', function () { setTimeout(fitStage, 120); setTimeout(fitStage, 500); });
+    if (window.visualViewport) { on(window.visualViewport, 'resize', fitStage); }
+    // 화면 끌기(스크롤·당겨서 새로고침) 막기 — 재생 바·음량 바는 각자 터치 처리
+    try {
+      document.addEventListener('touchmove', function (e) { if (e.cancelable) { e.preventDefault(); } }, { passive: false });
+    } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    on(window, 'scroll', function () { if (window.scrollY || window.pageYOffset) { window.scrollTo(0, 0); } });
 
     if (location.search.indexOf('debug=1') >= 0) { dom.debug.hidden = false; }
 

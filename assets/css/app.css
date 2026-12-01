@@ -1972,3 +1972,11 @@ body:not(.on-note) .stage img { -webkit-touch-callout: none; }
 body.is-phone .pager { display: none !important; }
 /* 세로 안내: 터치하면 닫힘 */
 .portrait { cursor: pointer; }
+
+/* ===== 2026-12-01 탐방노트 터치 대응 ===== */
+/* 이미지 크기 조절·자르기 — 손가락으로 끌 때 화면이 같이 움직이지 않게 */
+.img-ov-handle, .crop-box, .crop-h { touch-action: none; }
+/* 가상 키보드가 올라온 동안(편집 맞춤): 노트 카드만 보이게 — 주변 버튼·페이지 번호 숨김 */
+body.note-typing #chrome, body.note-typing .pager, body.note-typing .nav-zone { visibility: hidden; }
+body.note-typing .stageWrap { overflow: visible; }
+body.note-typing .note-card { z-index: 60; box-shadow: 0 0 0 4000px #f4f2fb; border-radius: 14px; }

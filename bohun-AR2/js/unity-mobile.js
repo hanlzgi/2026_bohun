@@ -5,10 +5,25 @@
    2) 화면 끌기(스크롤·당겨서 새로고침·출렁임) 차단 — Unity 캔버스 터치 조작은 그대로 동작
    3) 탭을 숨기거나 다른 앱으로 전환하면 소리 정지 → 돌아오면 이어서 재생
       - Unity 소리(WebAudio AudioContext)와 <audio>/<video> 모두 대상
+   4) iOS·iPadOS(아이폰·아이패드, 브라우저 종류 무관)에서는 전체화면 전환을 하지 않음
+      - 아이패드에서 전체화면으로 바뀐 뒤 '카메라 허용' 창을 누를 수 없는 문제(2026-12-01)
+      - 시작 버튼(StartAR)의 전체화면 요청을 아무 일도 하지 않는 함수로 바꿔 둔다. 안드로이드·PC는 그대로
    ========================================================================= */
 (function (global) {
   "use strict";
   var doc = document;
+
+  // 4) iOS·iPadOS 전체화면 예외 — 아이패드 사파리/크롬은 데스크톱(Mac) UA 를 쓰므로 터치 지원 여부로 함께 판별
+  var ua = navigator.userAgent || "";
+  var IS_IOS = /iPad|iPhone|iPod/.test(ua) ||
+    ((/Macintosh/.test(ua) || navigator.platform === "MacIntel") && (navigator.maxTouchPoints || 0) > 1);
+  global.AR_IS_IOS = IS_IOS;
+  if (IS_IOS && global.Element) {
+    var noFs = function () { return global.Promise ? Promise.resolve() : undefined; };
+    ["requestFullscreen", "webkitRequestFullscreen", "webkitRequestFullScreen"].forEach(function (k) {
+      try { Object.defineProperty(Element.prototype, k, { value: noFs, configurable: true, writable: true }); } catch (e) {}
+    });
+  }
 
   // 1) 우클릭 / 길게 누르기 메뉴 / 드래그 차단
   function isEditable(t) {

@@ -1980,3 +1980,40 @@ body.is-phone .pager { display: none !important; }
 body.note-typing #chrome, body.note-typing .pager, body.note-typing .nav-zone { visibility: hidden; }
 body.note-typing .stageWrap { overflow: visible; }
 body.note-typing .note-card { z-index: 60; box-shadow: 0 0 0 4000px #f4f2fb; border-radius: 14px; }
+
+/* ===== 2026-12-01 모바일 탐방노트 (휴대폰·태블릿) — 보이는 영역에 맞춘 세로 스크롤 화면. PC는 해당 없음 ===== */
+.mnote { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 150; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: linear-gradient(180deg, #737de4 0%, #5f68d4 220px, #eef0fb 220px); font-family: var(--font-sans); padding: 0 12px 24px; box-sizing: border-box; }
+body.mnote-on .toast { z-index: 300; }
+body.mnote-on .portrait { display: none !important; }
+.mn-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px 12px; color: #fff; }
+.mn-title { flex: 1 1 auto; text-align: center; font-weight: 800; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+.mn-btn { flex: 0 0 auto; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .22); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
+#mnote .note-card { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; overflow: visible; border-radius: 18px; display: block; z-index: auto; }
+#mnote .note-toolbar { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; margin: 0 0 8px !important; border-radius: 14px 14px 10px 10px !important; flex-wrap: wrap; box-shadow: 0 4px 10px rgba(60, 50, 120, .10); }
+#mnote .note-editor.ql-container.ql-snow { height: auto; margin: 0 10px 10px; display: block; }
+#mnote .note-editor .ql-editor { height: auto; min-height: 220px; overflow-y: visible; font-size: 17px; line-height: 1.7; padding: 16px 16px 24px; }
+#mnote .note-editor .ql-editor.ql-blank::before { font-size: 16px; left: 16px; right: 16px; }
+#mnote .note-editor .ql-editor img { max-width: 100%; }
+#mnote .note-btns { position: static; display: flex; justify-content: flex-end; padding: 0 10px 12px; }
+#mnote .note-clear, #mnote .note-pdf { font-size: 15px; }
+#mnote .note-scrap { position: relative !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin-top: 14px; padding: 14px; border-radius: 18px; display: block; z-index: auto; }
+#mnote .note-scrap-head { font-size: 18px; padding: 2px 4px 10px; }
+#mnote .note-scrap-ico { width: 22px; height: 22px; }
+#mnote .scrap-body { position: static; min-height: 0; border-radius: 12px; }
+#mnote .scrap-body .scrap-grid { position: static; overflow: visible; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-gap: 10px; gap: 10px; }
+#mnote .scrap-grid > * + * { margin-top: 0; }
+#mnote .scrap-empty { font-size: 14px; }
+
+/* ===== 2026-12-02 모바일 탐방노트: 스크랩 끌어 놓기 / 이미지 편집 ===== */
+#mnote .scrap-cell { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.scrap-ghost { position: fixed; left: 0; top: 0; width: 120px; z-index: 400; pointer-events: none; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 26px rgba(30, 30, 80, .35); opacity: .9; will-change: transform; }
+.scrap-ghost img { display: block; width: 100%; }
+#mnote .note-editor .ql-editor img { -webkit-touch-callout: none; }
+#mnote .img-ov { z-index: 20; }
+#mnote .img-ov-handle { width: 30px; height: 30px; right: -15px; bottom: -15px; border-radius: 6px; touch-action: none; }
+#mnote .img-ov-crop, #mnote .img-ov-del { transform: scale(1.4); }
+
+/* ===== 2026-12-02 PC 탐방노트: 스크랩을 끄는 동안 들어갈 자리(마지막 커서 위치) 표시 ===== */
+.drop-caret { position: absolute; width: 4px; border-radius: 2px; background: #6b62c9; box-shadow: 0 0 0 3px rgba(107, 98, 201, .25); z-index: 30; pointer-events: none; display: none; }
+.drop-caret.on { display: block; animation: dropCaretBlink .8s steps(2, start) infinite; }
+@keyframes dropCaretBlink { to { visibility: hidden; } }

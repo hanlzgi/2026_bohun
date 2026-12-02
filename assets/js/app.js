@@ -63,10 +63,12 @@
   //  키보드가 화면을 가리는 동안 노트 카드만 키보드 위 보이는 영역에 맞춰 크게 보여 준다(글자 약 15px 이상).
   //  키보드가 내려가면(또는 편집기를 벗어나면) 원래 배치로 돌아온다. 물리 키보드(크롬북 등)에서는 작동하지 않는다.
   const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  // 휴대폰·태블릿 OS(안드로이드·iOS·iPadOS). 아이패드 사파리는 Mac 으로 표시되므로 멀티터치로 함께 판별. PC·크롬북은 해당 없음
+  const IS_MOBILE_OS = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || ((/Macintosh/.test(navigator.userAgent) || navigator.platform === 'MacIntel') && (navigator.maxTouchPoints || 0) > 1);
   const NOTEFIT = { on: false, s: 1, tx: 0, ty: 0, orig: null };
   let baseVH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
   function noteEditing() {
-    if (!IS_TOUCH) return false;
+    if (!IS_TOUCH || IS_MOBILE_OS) return false;   // 휴대폰·태블릿은 아래 '모바일 탐방노트'(스크롤 화면)가 처리
     const ae = document.activeElement;
     return !!(ae && ae.closest && ae.closest('.note-editor') && PAGES[idx] && PAGES[idx].type === 'note');
   }
@@ -92,6 +94,31 @@
     NOTEFIT.ty = vv.offsetTop - wr.top + pad - oy * s;
     layout();
   }
+  // ===== 2026-12-01 모바일 탐방노트 (휴대폰·태블릿 전용, PC는 기존 화면 그대로) =====
+  //  - 16:9 무대 대신 화면 전체를 쓰는 세로 스크롤 화면. 가로·세로 모두 사용 가능(세로 안내 화면을 띄우지 않음)
+  //  - 크기는 '실제로 보이는 영역'(가상 키보드 위)에 맞춘다 → 키보드가 올라와도 노트가 가려지지 않음
+  //  - 손가락으로 위아래로 끌어 노트 전체를 스크롤. 입력 중인 줄은 항상 보이는 영역 안으로 맞춘다
+  function mnoteEl() { return document.getElementById('mnote'); }
+  function mnoteFit() {
+    const mn = mnoteEl(); if (!mn) return;
+    const vv = window.visualViewport;
+    mn.style.top = (vv ? vv.offsetTop : 0) + 'px'; mn.style.left = (vv ? vv.offsetLeft : 0) + 'px';
+    mn.style.width = (vv ? vv.width : window.innerWidth) + 'px'; mn.style.height = (vv ? vv.height : window.innerHeight) + 'px';
+  }
+  function mnoteKeepCaret() {
+    const mn = mnoteEl(), q = window._noteQuill; if (!mn || !q || !q.hasFocus()) return;
+    const r = q.getSelection(); if (!r) return;
+    const b = q.getBounds(r.index, r.length), cr = q.container.getBoundingClientRect(), mr = mn.getBoundingClientRect();
+    const tb = mn.querySelector('.note-toolbar'), tbH = tb ? tb.offsetHeight : 0;
+    const top = cr.top + b.top, bottom = cr.top + b.top + b.height;
+    if (bottom > mr.bottom - 20) mn.scrollTop += bottom - (mr.bottom - 20);
+    else if (top < mr.top + tbH + 12) mn.scrollTop -= (mr.top + tbH + 12 - top);
+  }
+  function mnoteClose() {
+    const mn = mnoteEl(); if (!mn) return;
+    const ae = document.activeElement; if (ae && mn.contains(ae) && ae.blur) ae.blur();
+    mn.remove(); window._noteQuill = null; document.body.classList.remove('mnote-on');
+  }
   function noteFitSoon() { setTimeout(noteFit, 60); setTimeout(noteFit, 350); }   // 키보드 애니메이션이 끝난 뒤 한 번 더
   document.addEventListener('focusin', noteFitSoon);
   document.addEventListener('focusout', noteFitSoon);
@@ -106,15 +133,16 @@
       h.style.left = (x * s) + 'px'; h.style.top = (y * s) + 'px'; h.style.width = d + 'px'; h.style.height = d + 'px';
     });
   }
-  window.addEventListener('resize', () => { if (noteEditing()) { noteFit(); return; } if (ZOOM.on) zoomOff(true); sizeWrap(); layout(); checkPortrait(); });
+  window.addEventListener('resize', () => { mnoteFit(); if (noteEditing()) { noteFit(); return; } if (ZOOM.on) zoomOff(true); sizeWrap(); layout(); checkPortrait(); });
   window.addEventListener('orientationchange', () => { const ae = document.activeElement; if (noteEditing() && ae && ae.blur) ae.blur(); setTimeout(() => { baseVH = window.visualViewport ? window.visualViewport.height : window.innerHeight; noteFitOff(); sizeWrap(); layout(); checkPortrait(); }, 400); });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
+      if (mnoteEl()) { mnoteFit(); setTimeout(mnoteKeepCaret, 80); }
       if (noteEditing()) { noteFit(); return; }          // 탐방노트 입력 중: 키보드에 맞춰 노트 카드만 맞춤
       baseVH = window.visualViewport.height;            // 키보드 없는 상태의 보이는 높이
       noteFitOff(); if (ZOOM.on) return; sizeWrap(); layout();
     });
-    window.visualViewport.addEventListener('scroll', () => { if (NOTEFIT.on) noteFit(); });
+    window.visualViewport.addEventListener('scroll', () => { if (mnoteEl()) mnoteFit(); if (NOTEFIT.on) noteFit(); });
   }
 
   let tT;
@@ -447,7 +475,16 @@
           svgMap.set(img.src, cnv.toDataURL('image/png'));
         } catch (e) {}
       });
-      const cv = await html2canvas(node, { scale: 1.2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: (doc) => { doc.querySelectorAll('img').forEach(ci => { const png = svgMap.get(ci.src); if (png) ci.src = png; }); } });
+      // 2026-12-01: 무대가 작게 축소된 화면(태블릿·휴대폰·작은 창)에서는 축소 상태 그대로 그리면 글자가 겹쳐 그려짐
+      //  → 복제본에서 축소(transform)를 풀고 원래 크기(1920×1080) 창으로 그린다
+      const cv = await html2canvas(node, { scale: 0.75, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: STAGE_W, windowHeight: STAGE_H, scrollX: 0, scrollY: 0,
+        onclone: (doc) => {
+          doc.querySelectorAll('img').forEach(ci => { const png = svgMap.get(ci.src); if (png) ci.src = png; });
+          const st = doc.getElementById('stage'), wr = doc.getElementById('stageWrap');
+          if (st) st.style.transform = 'none';
+          if (wr) { wr.style.width = STAGE_W + 'px'; wr.style.height = STAGE_H + 'px'; wr.style.transform = 'none'; }
+          doc.body.classList.remove('is-portrait', 'mnote-on');
+        } });
       const maxW = 1400; let out = cv;
       if (cv.width > maxW) { const c2 = document.createElement('canvas'); c2.width = maxW; c2.height = Math.round(cv.height * maxW / cv.width); c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height); out = c2; }
       const data = out.toDataURL('image/jpeg', 0.9);
@@ -477,10 +514,16 @@
   }
   let _noteLastSel = null, _scrapTapAt = 0;
   // 노트에 이미지 넣기 — 마지막 커서 위치(없으면 끝). focus=false 면 커서를 옮기지 않아 터치 기기에서 키보드가 올라오지 않는다
+  // 모바일: 작성 창 포커스와 문서 선택 영역을 함께 해제 — Quill 은 선택 영역이 남아 있으면 이미지 넣기·크기 조절 때 작성 창에 다시 포커스를 줘서 키보드가 올라옴
+  function noteNoKbd() {
+    const ae = document.activeElement; if (ae && ae.closest && ae.closest('.ql-editor') && ae.blur) ae.blur();
+    try { const sl = window.getSelection(); if (sl) sl.removeAllRanges(); } catch (e) { }
+  }
   function insertScrapImg(src, focus) {
     const q = window._noteQuill; if (!q) return;
     const cur = q.getSelection(); const len = q.getLength();
     const i = cur ? cur.index : (_noteLastSel != null ? Math.min(_noteLastSel, len - 1) : len - 1);
+    if (!focus && IS_MOBILE_OS) noteNoKbd();
     q.insertEmbed(i, 'image', src, 'user'); _noteLastSel = i + 1;
     if (focus) q.setSelection(i + 1, 0, 'user');
   }
@@ -513,7 +556,7 @@
       SCRAPS = list; grid.innerHTML = '';
       if (!list.length) { grid.innerHTML = '<div class="scrap-empty">아직 스크랩한 페이지가 없습니다.<br>교재를 보다가 상단/좌측의 <b>스크랩</b> 버튼을 누르면<br>이 곳에 페이지 이미지가 모입니다.</div>'; return; }
       list.slice().reverse().forEach(s => {
-        const cell = el('div', 'scrap-cell'); cell.draggable = true; cell.dataset.id = s.id; cell.title = '끌어다 노트에 넣기 (더블클릭으로도 삽입)';
+        const cell = el('div', 'scrap-cell'); cell.draggable = !IS_MOBILE_OS; cell.dataset.id = s.id; cell.title = IS_MOBILE_OS ? '길게 눌러 끌어다 놓기 · 한 번 누르면 바로 넣기' : '끌어다 놓으면 노트의 커서 위치에 들어갑니다 (더블클릭으로도 삽입)';
         const img = el('img'); img.src = s.img; img.alt = s.title || ''; cell.appendChild(img);
         const cap = el('div', 'scrap-cap'); cap.textContent = s.title || ''; cell.appendChild(cap);
         const del = el('button', 'scrap-del'); del.type = 'button'; del.innerHTML = '×'; del.title = '삭제';
@@ -527,12 +570,64 @@
         cell.addEventListener('pointercancel', () => { tp = null; });
         cell.addEventListener('pointerup', ev => {
           if (!tp || ev.pointerType === 'mouse') return; const m = Math.abs(ev.clientX - tp.x) + Math.abs(ev.clientY - tp.y), dt = Date.now() - tp.t; tp = null;
+          if (cell._dragged) { cell._dragged = false; return; }
           if (m > 12 || dt > 600 || (ev.target.closest && ev.target.closest('.scrap-del'))) return;
           _scrapTapAt = Date.now(); insertScrapImg(s.img, false); toast("'" + (s.title || '스크랩') + "' 이미지를 노트에 넣었습니다");
         });
+        if (IS_MOBILE_OS) touchDragScrap(cell, s);
         grid.appendChild(cell);
       });
     });
+  }
+  // ===== 2026-12-02 모바일: 스크랩 이미지를 길게 눌러(0.35초) 끌어서 작성 창에 놓기 =====
+  //  - 끄는 동안 화면 스크롤은 멈추고, 손가락이 화면 위·아래 끝에 가면 노트 화면이 따라 움직인다
+  //  - 작성 창 위에서 손을 떼면 그 자리에 들어간다(키보드는 올라오지 않음). 작성 창 밖이면 취소
+  function touchDragScrap(cell, s) {
+    let lp = null, drag = null;
+    const cancelLp = () => { if (lp) { clearTimeout(lp.timer); lp = null; } };
+    function edRect() { const e = document.querySelector('#mnote .ql-editor'); return e ? e.getBoundingClientRect() : null; }
+    function start(x, y) {
+      lp = null; const g = el('div', 'scrap-ghost'); const gi = el('img'); gi.src = s.img; g.appendChild(gi); document.body.appendChild(g);
+      drag = { g: g, x: x, y: y, raf: 0 }; cell.classList.add('dragging'); cell._dragged = true;
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) { }
+      move(x, y); loop();
+    }
+    function move(x, y) {
+      if (!drag) return; drag.x = x; drag.y = y;
+      drag.g.style.transform = 'translate(' + (x - 60) + 'px,' + (y - 40) + 'px)';
+      const r = edRect(), on = !!(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+      const e = document.querySelector('#mnote .ql-editor'); if (e) e.classList.toggle('drop-on', on);
+    }
+    function loop() {   // 화면 끝 자동 스크롤
+      if (!drag) return; const mn = mnoteEl();
+      if (mn) { const r = mn.getBoundingClientRect(), edge = 70;
+        if (drag.y < r.top + edge) mn.scrollTop -= Math.ceil((r.top + edge - drag.y) / 5);
+        else if (drag.y > r.bottom - edge) mn.scrollTop += Math.ceil((drag.y - (r.bottom - edge)) / 5);
+        move(drag.x, drag.y); }
+      drag.raf = requestAnimationFrame(loop);
+    }
+    function end(x, y, ok) {
+      if (!drag) return; cancelAnimationFrame(drag.raf); drag.g.remove(); cell.classList.remove('dragging');
+      const e = document.querySelector('#mnote .ql-editor'); if (e) e.classList.remove('drop-on');
+      const r = edRect(), q = window._noteQuill; drag = null;
+      if (ok && q && r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        const i = Math.min(noteIndexFromPoint(q, x, y), q.getLength() - 1);
+        noteNoKbd(); q.insertEmbed(i, 'image', s.img, 'user'); _noteLastSel = i + 1;
+        toast("'" + (s.title || '스크랩') + "' 이미지를 노트에 넣었습니다");
+      } else if (ok) toast('작성 창 위에 놓아야 들어갑니다');
+    }
+    cell.addEventListener('contextmenu', e => e.preventDefault());
+    cell.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || (e.target.closest && e.target.closest('.scrap-del'))) return;
+      const t = e.touches[0]; cancelLp(); lp = { x: t.clientX, y: t.clientY, timer: setTimeout(() => start(t.clientX, t.clientY), 350) };
+    }, { passive: true });
+    cell.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (drag) { if (e.cancelable) e.preventDefault(); move(t.clientX, t.clientY); return; }
+      if (lp && Math.abs(t.clientX - lp.x) + Math.abs(t.clientY - lp.y) > 10) cancelLp();   // 길게 누르기 전에 움직이면 = 스크롤
+    }, { passive: false });
+    cell.addEventListener('touchend', e => { cancelLp(); if (drag) { if (e.cancelable) e.preventDefault(); const t = e.changedTouches[0]; end(t.clientX, t.clientY, true); } }, { passive: false });
+    cell.addEventListener('touchcancel', () => { cancelLp(); end(0, 0, false); });
   }
   // 노트 이미지 편집(크기·자르기·삭제·복사·붙여넣기)
   let imgClip = null;
@@ -554,7 +649,22 @@
       ov.style.left = ((ir.left - cr.left) / sc) + 'px'; ov.style.top = ((ir.top - cr.top) / sc) + 'px';
       ov.style.width = (ir.width / sc) + 'px'; ov.style.height = (ir.height / sc) + 'px';
     }
-    eEl.addEventListener('click', e => { if (e.target && e.target.tagName === 'IMG') { selImg = e.target; selIndex = idxOf(selImg); if (selIndex >= 0) q.setSelection(selIndex, 1, 'user'); place(); } else { selImg = null; ov.style.display = 'none'; } });
+    let pickAt = 0, tImg = null;
+    function pickImg(img) {   // 이미지 선택(편집 도구 표시) — 커서를 옮기지 않아 키보드가 올라오지 않음
+      pickAt = Date.now(); selImg = img; selIndex = idxOf(img); _noteLastSel = selIndex >= 0 ? selIndex + 1 : _noteLastSel;
+      noteNoKbd();
+      place(); setTimeout(place, 120); setTimeout(place, 450);   // 키보드가 내려가며 화면이 바뀐 뒤 위치 다시 맞춤
+    }
+    if (IS_MOBILE_OS) {
+      eEl.addEventListener('touchstart', e => { const t = e.touches[0]; tImg = (e.touches.length === 1 && e.target && e.target.tagName === 'IMG') ? { img: e.target, x: t.clientX, y: t.clientY } : null; }, { passive: true });
+      eEl.addEventListener('touchend', e => {
+        if (!tImg) return; const t = e.changedTouches[0], it = tImg; tImg = null;
+        if (Math.abs(t.clientX - it.x) + Math.abs(t.clientY - it.y) > 10) return;   // 끌었으면 = 스크롤
+        if (e.cancelable) e.preventDefault();   // 탭으로 작성 창에 커서가 들어가 키보드가 뜨는 것을 막음
+        pickImg(it.img);
+      }, { passive: false });
+    }
+    eEl.addEventListener('click', e => { if (IS_MOBILE_OS && e.target && e.target.tagName === 'IMG') { pickImg(e.target); return; } if (e.target && e.target.tagName === 'IMG') { selImg = e.target; selIndex = idxOf(selImg); if (selIndex >= 0) q.setSelection(selIndex, 1, 'user'); place(); } else { selImg = null; ov.style.display = 'none'; } });
     eEl.addEventListener('scroll', place);
     delb.addEventListener('click', () => { if (selImg && selIndex >= 0) { q.deleteText(selIndex, 1, 'user'); selImg = null; ov.style.display = 'none'; idbPut('kv', 'note_delta', q.getContents()); } });
     let rz = null;
@@ -595,9 +705,10 @@
         const fx = (bx - ix) / iw, fy = (by - iy) / ih, fw = bw / iw, fh = bh / ih;
         const sxN = Math.max(0, Math.round(fx * nat)), syN = Math.max(0, Math.round(fy * natH)), swN = Math.round(fw * nat), shN = Math.round(fh * natH);
         const cv = document.createElement('canvas'); cv.width = swN; cv.height = shN;
-        try { cv.getContext('2d').drawImage(selImg, sxN, syN, swN, shN, 0, 0, swN, shN); } catch (err) { toast('자르기에 실패했습니다'); if (layer.parentNode) card.removeChild(layer); return; }
-        const url = cv.toDataURL('image/png'); const dispW = Math.round(bw);
-        if (selIndex >= 0) { q.deleteText(selIndex, 1, 'user'); q.insertEmbed(selIndex, 'image', url, 'user'); q.formatText(selIndex, 1, 'width', String(dispW), 'user'); q.setSelection(selIndex + 1, 0, 'user'); }
+        try { const cx2 = cv.getContext('2d'); if (IS_MOBILE_OS) { cx2.fillStyle = '#fff'; cx2.fillRect(0, 0, swN, shN); } cx2.drawImage(selImg, sxN, syN, swN, shN, 0, 0, swN, shN); } catch (err) { toast('자르기에 실패했습니다'); if (layer.parentNode) card.removeChild(layer); return; }
+        const url = IS_MOBILE_OS ? cv.toDataURL('image/jpeg', 0.9) : cv.toDataURL('image/png'); const dispW = Math.round(bw);
+        if (IS_MOBILE_OS) noteNoKbd();   // 모바일: 자른 뒤 작성 창에 커서를 두지 않음(키보드가 올라와 화면을 가리지 않게)
+        if (selIndex >= 0) { q.deleteText(selIndex, 1, 'user'); q.insertEmbed(selIndex, 'image', url, 'user'); q.formatText(selIndex, 1, 'width', String(dispW), 'user'); if (!IS_MOBILE_OS) q.setSelection(selIndex + 1, 0, 'user'); }
         if (layer.parentNode) card.removeChild(layer); selImg = null; ov.style.display = 'none'; idbPut('kv', 'note_delta', q.getContents());
       });
     }
@@ -607,11 +718,25 @@
       else if (ctrl && (e.key === 'v' || e.key === 'V') && imgClip) { e.preventDefault(); const sel = q.getSelection(true); const i = sel ? sel.index : q.getLength(); q.insertEmbed(i, 'image', imgClip, 'user'); q.setSelection(i + 1, 0, 'user'); }
     });
     eEl.addEventListener('paste', e => { const items = (e.clipboardData && e.clipboardData.items) || []; for (let i = 0; i < items.length; i++) { if (items[i].type.indexOf('image') === 0) { const f = items[i].getAsFile(); if (!f) continue; const rd = new FileReader(); rd.onload = ev => { const sel = q.getSelection(true); const idx = sel ? sel.index : q.getLength(); q.insertEmbed(idx, 'image', ev.target.result, 'user'); q.setSelection(idx + 1, 0, 'user'); }; rd.readAsDataURL(f); e.preventDefault(); return; } } });
-    q.on('selection-change', (range) => { if (!range) { selImg = null; ov.style.display = 'none'; } });
+    // 모바일은 이미지를 고를 때 일부러 포커스를 풀기 때문에 '선택 해제' 신호로 편집 도구를 닫지 않음(작성 창의 글을 누르면 닫힘)
+    q.on('selection-change', (range) => { if (!range && !IS_MOBILE_OS && Date.now() - pickAt > 800) { selImg = null; ov.style.display = 'none'; } });
     q.on('text-change', () => { if (selImg && !selImg.isConnected) { selImg = null; ov.style.display = 'none'; } else place(); });
   }
 
   function renderNote(page, root) {
+    let host = root, mn = null;
+    if (IS_MOBILE_OS) {
+      mnoteClose();
+      mn = el('div', 'mnote'); mn.id = 'mnote';
+      const hd = el('div', 'mn-head');
+      const bk = el('button', 'mn-btn'); bk.type = 'button'; bk.textContent = '‹ 이전 페이지'; bk.addEventListener('click', () => handle({ action: 'back' }));
+      const tt = el('div', 'mn-title'); tt.textContent = (page.note && page.note.header) ? page.note.header : '탐방 후기 작성하기';
+      const hm = el('button', 'mn-btn'); hm.type = 'button'; hm.textContent = '표지로'; hm.addEventListener('click', () => handle({ action: 'home' }));
+      hd.appendChild(bk); hd.appendChild(tt); hd.appendChild(hm); mn.appendChild(hd);
+      document.body.appendChild(mn); document.body.classList.add('mnote-on'); host = mn;
+      mn.addEventListener('scroll', () => { const e2 = mn.querySelector('.ql-editor'); if (e2) e2.dispatchEvent(new Event('scroll')); }, { passive: true });
+      mnoteFit(); checkPortrait();
+    }
     root.classList.add('framed');
     root.appendChild(el('div', 'frm-panel'));
     const ttl = el('div', 'note-title'); ttl.innerHTML = (page.note && page.note.header ? page.note.header : '탐방 후기 작성하기') + NOTE_ICON_SVG; root.appendChild(ttl);
@@ -625,26 +750,50 @@
     const clr = el('button', 'note-clear'); clr.type = 'button'; clr.textContent = '전체 지우기';
     const pdf = el('button', 'note-pdf'); pdf.type = 'button'; pdf.textContent = cfg.pdfLabel || 'PDF 출력';
     btns.appendChild(clr); btns.appendChild(pdf); card.appendChild(btns);
-    root.appendChild(card);
+    host.appendChild(card);
     const sc = cfg.scrap || { x: 1223, y: 262, w: 589, h: 696 };
     const scard = el('div', 'note-scrap', { left: px(sc.x), top: px(sc.y), width: px(sc.w), height: px(sc.h) });
     const shd = el('div', 'note-scrap-head'); shd.innerHTML = SCRAP_HEAD_SVG + '<span>' + (cfg.scrapTitle || '페이지 스크랩 모음') + '</span>'; scard.appendChild(shd);
-    const sbody = el('div', 'scrap-body'); const grid = el('div', 'scrap-grid'); sbody.appendChild(grid); scard.appendChild(sbody); root.appendChild(scard);
+    const sbody = el('div', 'scrap-body'); const grid = el('div', 'scrap-grid'); sbody.appendChild(grid); scard.appendChild(sbody); host.appendChild(scard);
     renderScrapGrid(grid);
     if (!window.Quill) { edc.innerHTML = '<div class="note-noeditor">에디터를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침하세요.</div>'; return; }
     const q = new Quill(edc, {
-      theme: 'snow', placeholder: IS_TOUCH ? '이번 탐방에서 보고 느낀 점을 자유롭게 작성하세요. 오른쪽 스크랩 이미지를 누르면 노트에 들어가요.' : '이번 탐방에서 보고 느낀 점을 자유롭게 작성하세요. 오른쪽 스크랩 이미지를 끌어다 넣을 수 있어요.',
+      theme: 'snow', placeholder: IS_MOBILE_OS ? '이번 탐방에서 보고 느낀 점을 자유롭게 작성하세요. 아래 스크랩 이미지를 누르면 노트에 들어가요.' : IS_TOUCH ? '이번 탐방에서 보고 느낀 점을 자유롭게 작성하세요. 오른쪽 스크랩 이미지를 누르면 노트에 들어가요.' : '이번 탐방에서 보고 느낀 점을 자유롭게 작성하세요. 오른쪽 스크랩 이미지를 끌어다 놓으면 커서가 있던 자리에 들어가요.',
       modules: { toolbar: { container: tb, handlers: { image: pickNoteImage, eraser: function () { const r = this.quill.getSelection(); if (r && r.length > 0) { this.quill.deleteText(r.index, r.length, 'user'); } else { toast('지울 이미지나 글을 먼저 선택하세요'); } } } } }
     });
     window._noteQuill = q; _noteLastSel = null;
     q.on('selection-change', r => { if (r) _noteLastSel = r.index + r.length; });
+    q.on('text-change', () => { const r = q.getSelection(); if (r) _noteLastSel = r.index + r.length; });   // 입력하면서 움직인 커서도 기억
+    if (mn) { q.on('selection-change', () => setTimeout(mnoteKeepCaret, 30)); q.on('text-change', () => setTimeout(mnoteKeepCaret, 0)); }
     setupNoteImages(q, edc, card);
     idbGet('kv', 'note_delta').then(d => { if (d) { try { q.setContents(d); } catch (e) { } } });
     let st; q.on('text-change', () => { clearTimeout(st); st = setTimeout(() => idbPut('kv', 'note_delta', q.getContents()), 300); });
     const eEl = edc.querySelector('.ql-editor');
-    eEl.addEventListener('dragover', e => { const t = e.dataTransfer.types || []; if ([].indexOf.call(t, 'text/plain') >= 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; eEl.classList.add('drop-on'); } });
-    eEl.addEventListener('dragleave', () => eEl.classList.remove('drop-on'));
-    eEl.addEventListener('drop', e => { eEl.classList.remove('drop-on'); const d = e.dataTransfer.getData('text/plain'); if (d.indexOf('scrap:') !== 0) return; e.preventDefault(); const id = +d.slice(6); const s = SCRAPS.find(x => x.id === id); if (!s) return; const i = noteIndexFromPoint(q, e.clientX, e.clientY); q.insertEmbed(i, 'image', s.img, 'user'); q.setSelection(i + 1, 0, 'user'); });
+    // 2026-12-02 PC: 스크랩을 끌어다 작성 창에 놓으면 '마지막 커서 위치'에 들어간다(놓은 지점이 아니라).
+    //  끄는 동안 그 위치에 깜빡이는 세로 막대(drop-caret)를 보여 주고, 화면 밖이면 작성 창을 그 위치로 스크롤한다.
+    //  커서를 한 번도 둔 적이 없으면 노트 맨 끝. (휴대폰·태블릿은 손가락을 뗀 지점에 들어감 — 별도 처리)
+    const dropCaret = el('div', 'drop-caret'); card.appendChild(dropCaret);
+    const lastIdx = () => { const len = q.getLength(); return _noteLastSel != null ? Math.max(0, Math.min(_noteLastSel, len - 1)) : len - 1; };
+    function showDropCaret(scrollTo) {
+      const i = lastIdx(); let b = q.getBounds(i);
+      const er = eEl.getBoundingClientRect(), qc = q.container.getBoundingClientRect();
+      if (scrollTo) {   // 커서 위치가 작성 창에 안 보이면 보이도록 스크롤
+        const top = qc.top + b.top, bot = top + b.height;
+        if (top < er.top + 8) eEl.scrollTop -= (er.top + 8 - top); else if (bot > er.bottom - 8) eEl.scrollTop += (bot - er.bottom + 8);
+        b = q.getBounds(i);
+      }
+      const cr = card.getBoundingClientRect(), sc = (cr.width / card.offsetWidth) || 1;
+      dropCaret.style.left = ((qc.left - cr.left + b.left) / sc - 1) + 'px';
+      dropCaret.style.top = ((qc.top - cr.top + b.top) / sc) + 'px';
+      dropCaret.style.height = Math.max(24, b.height / sc) + 'px';
+      dropCaret.classList.add('on');
+    }
+    const hideDropCaret = () => { dropCaret.classList.remove('on'); eEl.classList.remove('drop-on'); };
+    let _dc = false;
+    eEl.addEventListener('dragover', e => { const t = e.dataTransfer.types || []; if ([].indexOf.call(t, 'text/plain') >= 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; eEl.classList.add('drop-on'); if (!IS_MOBILE_OS) { showDropCaret(!_dc); _dc = true; } } });
+    eEl.addEventListener('dragleave', e => { if (e.relatedTarget && eEl.contains(e.relatedTarget)) return; _dc = false; hideDropCaret(); });
+    document.addEventListener('dragend', () => { _dc = false; hideDropCaret(); });
+    eEl.addEventListener('drop', e => { _dc = false; hideDropCaret(); const d = e.dataTransfer.getData('text/plain'); if (d.indexOf('scrap:') !== 0) return; e.preventDefault(); const id = +d.slice(6); const s = SCRAPS.find(x => x.id === id); if (!s) return; const i = IS_MOBILE_OS ? noteIndexFromPoint(q, e.clientX, e.clientY) : lastIdx(); q.insertEmbed(i, 'image', s.img, 'user'); q.setSelection(i + 1, 0, 'user'); _noteLastSel = i + 1; });
     clr.addEventListener('click', () => { if (window.confirm('작성한 탐방노트 내용을 모두 지울까요? 되돌릴 수 없습니다.')) { q.setContents([]); idbPut('kv', 'note_delta', q.getContents()); toast('탐방노트를 비웠습니다'); } });
     pdf.addEventListener('click', () => {
       if (!window.html2pdf) { toast('PDF 모듈 로딩 중입니다'); return; }
@@ -771,6 +920,7 @@
     chrome.classList.toggle('show-glyphs', page.render === 'placeholder');
     chrome.classList.toggle('on-frame', page.type==='reading'||page.type==='intro'||page.type==='prestudy'||page.type==='note'||page.type==='map'||page.type==='quiz'||page.type==='toc'||page.type==='end');
     document.body.classList.toggle('on-note', page.type === 'note');
+    if (page.type !== 'note') { mnoteClose(); checkPortrait(); }
     const pin=chrome.querySelector('.hot[data-action="map"]');
     if(pin){ pin.disabled = !(page.mapPin && page.course); }
     const _pg=document.querySelector('.pager'); if(_pg) _pg.style.display=(page.type==='note')?'none':'';
@@ -852,7 +1002,7 @@
   // 2026-12-01: 세로 화면 안내는 화면을 한 번 터치하면 닫히고, 이후(이 창에서)는 세로로도 그대로 볼 수 있음
   let portraitOk = false;
   try { portraitOk = sessionStorage.getItem('bohun-portrait-ok') === '1'; } catch (e) {}
-  function checkPortrait(){ document.body.classList.toggle('is-portrait', !portraitOk && window.innerHeight>window.innerWidth); }
+  function checkPortrait(){ document.body.classList.toggle('is-portrait', !portraitOk && !mnoteEl() && window.innerHeight>window.innerWidth); }
   const portraitEl = document.querySelector('.portrait');
   if (portraitEl) portraitEl.addEventListener('click', () => {
     portraitOk = true;
